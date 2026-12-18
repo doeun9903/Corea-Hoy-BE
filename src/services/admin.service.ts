@@ -26,6 +26,9 @@ interface RssItem {
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
+// 코드 수정 없이 환경변수로 모델 교체 가능. 미설정 시 기존 모델 사용
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemma-4-31b-it';
+
 const rssParser = new Parser({
   customFields: {
     item: [
@@ -551,7 +554,7 @@ export const generateContent = async (
   for (let attempt = 1; attempt <= 5; attempt++) {
     try {
       const result = await ai.models.generateContent({
-        model: 'gemma-4-31b-it',
+        model: GEMINI_MODEL,
         contents: prompt,
       });
       text = result.text ?? '';
