@@ -6,11 +6,9 @@ const buildViewerKey = (req: Request): string => {
     return `user:${req.user.userId}`;
   }
 
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip =
-    (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : undefined) ??
-    req.socket.remoteAddress ??
-    'unknown';
+  // x-forwarded-for의 첫 번째 값은 사용자가 직접 넣을 수 있어 조회수 조작에 쓰일 수 있다.
+  // app.ts의 trust proxy 설정으로 계산된 req.ip를 사용한다.
+  const ip = req.ip ?? 'unknown';
 
   const today = new Date().toISOString().slice(0, 10);
   return `ip:${ip}:${today}`;
