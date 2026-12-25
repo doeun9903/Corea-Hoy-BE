@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { JWT_SECRET } from '../lib/env';
 
 export interface JwtPayload {
   userId: string;
@@ -37,8 +38,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
   }
 
   try {
-    const secret = process.env.JWT_SECRET || 'fallback-secret';
-    const decoded = jwt.verify(token, secret) as JwtPayload;
+    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
     req.user = decoded;
     next();
   } catch {
@@ -61,8 +61,7 @@ export function optionalAuthMiddleware(req: Request, res: Response, next: NextFu
 
   if (token) {
     try {
-      const secret = process.env.JWT_SECRET || 'fallback-secret';
-      const decoded = jwt.verify(token, secret) as JwtPayload;
+      const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
       req.user = decoded;
     } catch {
       // 유효하지 않은 토큰이면 req.user 미설정 후 계속 진행

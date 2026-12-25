@@ -2,15 +2,19 @@ import { Request, Response, NextFunction } from 'express';
 import { OAuth2Client } from 'google-auth-library';
 import jwt from 'jsonwebtoken';
 import * as authService from '../services/auth.service';
+import { JWT_SECRET } from '../lib/env';
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret';
 
 /**
  * 구글 ID 토큰 검증 및 로그인/회원가입
  * FE에서 직접 구글로부터 받은 id_token을 백엔드로 보냅니다.
  */
-export const googleLogin = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+export const googleLogin = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
   try {
     const { id_token } = req.body;
 
@@ -47,13 +51,13 @@ export const googleLogin = async (req: Request, res: Response, next: NextFunctio
         role: user.role,
       },
       JWT_SECRET,
-      { expiresIn: '7d' } // 예: 7일간 유효
+      { expiresIn: '7d' }, // 예: 7일간 유효
     );
 
     // 쿠키 설정
     res.cookie('accessToken', accessToken, {
       httpOnly: true, // 브라우저에서 스크립트로 접근 불가 (보안강화)
-      secure: true,   // sameSite: 'none'을 사용하려면 반드시 true여야 함
+      secure: true, // sameSite: 'none'을 사용하려면 반드시 true여야 함
       sameSite: 'none', // 크로스 도메인 간 쿠키 전송 허용
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7일 (ms 단위)
     });

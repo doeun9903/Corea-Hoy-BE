@@ -9,6 +9,11 @@ import router from './routes';
 
 const app = express();
 
+// Render는 프록시를 거쳐 요청을 넘겨주므로, 그대로 두면 모든 사용자의 IP가 프록시 IP 하나로 보인다.
+// 바로 앞 프록시 1단계를 신뢰하도록 해서 req.ip가 실제 사용자 IP가 되게 한다.
+// (좋아요·댓글 횟수 제한과 조회수 중복 판단이 사용자별로 동작하게 하기 위함)
+app.set('trust proxy', 1);
+
 const allowedOrigins = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(',')
   : ['http://localhost:3000'];
